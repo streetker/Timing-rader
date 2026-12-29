@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+<meta name="theme-color" content="#0b0f17" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="타이밍 레이더" />
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="icon.svg" />
+<title>타이밍 레이더 · 통합 자동매매</title>
+<style>
+:root{
+  --bg:#0b0f17;
+  --card:#121826;
+  --card2:#161e30;
+  --line:rgba(255,255,255,.08);
+  --text:#eef4ff;
+  --muted:#8fa1bd;
+  --acc:#38bdf8;
+  --up:#f87171;
+  --dn:#60a5fa;
+  --ok:#34d399;
+  --warn:#fbbf24;
+  --radius:16px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.45}
+body{min-height:100vh;padding:env(safe-area-inset-top) 0 calc(84px + env(safe-area-inset-bottom))}
+.wrap{max-width:960px;margin:0 auto;padding:16px 16px 0}
+.num{font-variant-numeric:tabular-nums;font-family:"JetBrains Mono",Pretendard,monospace}
+.up{color:var(--up)}
+.dn{color:var(--dn)}
+.ok{color:var(--ok)}
+.muted{color:var(--muted)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:38px;height:38px;border-radius:11px;display:block}
+.title{font-size:19px;font-weight:800;letter-spacing:-.02em}
+.sub{font-size:12px;color:var(--muted)}
+.badge{font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;background:rgba(52,211,153,.14);color:var(--ok);border:1px solid rgba(52,211,153,.28);white-space:nowrap}
+.hero{background:linear-gradient(145deg,#142033,#0f1726);border:1px solid rgba(56,189,248,.22);border-radius:20px;padding:18px;margin-bottom:14px}
+.hero-label{font-size:12px;color:var(--muted);display:flex;align-items:center;justify-content:space-between}
+.hero-val{font-size:30px;font-weight:800;letter-spacing:-.03em;margin-top:4px}
+.hero-pnl{font-size:14px;font-weight:700;margin-top:3px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+@media(max-width:680px){.grid3{grid-template-columns:1fr}}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:520px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:15px;margin-bottom:12px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.card-title{font-size:15px;font-weight:800}
+.pill{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.06);color:var(--muted)}
+.pill.acc{background:rgba(56,189,248,.14);color:var(--acc)}
+.pill.ok{background:rgba(52,211,153,.14);color:var(--ok)}
+.pill.warn{background:rgba(251,191,36,.14);color:var(--warn)}
+.mkt-val{font-size:21px;font-weight:800;margin:4px 0 2px}
+.mkt-meta{font-size:12px;color:var(--muted)}
+.rule-tile{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center}
+.rule-tile .k{font-size:11px;color:var(--muted)}
+.rule-tile .v{font-size:16px;font-weight:800;margin-top:2px}
+.rule-tile .d{font-size:10.5px;color:var(--muted);margin-top:2px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:none;padding-bottom:2px}
+.row-name{font-size:14.5px;font-weight:700}
+.row-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.row-right{text-align:right;white-space:nowrap}
+.row-val{font-size:14.5px;font-weight:800}
+.bar-wrap{height:7px;background:rgba(255,255,255,.07);border-radius:999px;overflow:hidden;margin-top:8px}
+.bar{height:100%;background:linear-gradient(90deg,var(--acc),var(--ok));border-radius:999px}
+.install-box{background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.25);border-radius:14px;padding:13px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.btn{background:var(--acc);color:#06121f;border:none;border-radius:10px;padding:9px 14px;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap}
+.btn.ghost{background:rgba(255,255,255,.08);color:var(--text)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;background:rgba(11,15,23,.92);backdrop-filter:blur(16px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:20}
+.tab{background:none;border:none;color:var(--muted);font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;border-radius:10px;cursor:pointer;min-height:48px}
+.tab .ico{font-size:18px;line-height:1}
+.tab.active{color:var(--acc);background:rgba(56,189,248,.1)}
+.page{display:none}
+.page.active{display:block}
+.note{font-size:11.5px;color:var(--muted);text-align:center;padding:10px 8px 4px}
+.filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip{background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--muted);font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px;cursor:pointer;min-height:34px}
+.chip.active{background:rgba(56,189,248,.16);border-color:rgba(56,189,248,.4);color:var(--text)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <img src="icon.svg" alt="타이밍 레이더" class="logo" />
+      <div>
+        <div class="title">타이밍 레이더</div>
+        <div class="sub">14일 모의 성적 검증 · 2026-12-29 13:15 기준</div>
+      </div>
+    </div>
+    <span class="badge">● 3종 봇 가동중</span>
+  </header>
+
+  <div class="install-box" id="installBox">
+    <div>
+      <div style="font-size:13.5px;font-weight:800;">홈 화면 앱으로 설치하기</div>
+      <div class="sub" id="installHint">Android: 메뉴 ⋮ → 앱 설치 · iPhone: 공유 → 홈 화면에 추가</div>
+    </div>
+    <button class="btn" id="btnInstall" type="button" style="display:none;">설치</button>
+  </div>
+
+  <!-- TAB 1: 대시보드 -->
+  <main class="page active" id="page-dash">
+    <section class="hero">
+      <div class="hero-label">
+        <span>국내 · 코인 합산 모의자산 (미장 별도 $170,000)</span>
+        <span class="pill ok">D+5 / 14일</span>
+      </div>
+      <div class="hero-val num">23,487,474원</div>
+      <div class="hero-pnl num up">+3,487,474원 (+17.44%) · 원금 20,000,000원 대비</div>
+      <div class="bar-wrap"><div class="bar" style="width:36%;"></div></div>
+      <div class="sub" style="margin-top:6px;">14일 챌린지(12/25 ~ 01/08) 투명 검증 진행률 36%</div>
+    </section>
+
+    <div class="grid3">
+      <section class="card" style="margin-bottom:0;">
+        <div class="card-head">
+          <div class="card-title">🪙 업비트 코인</div>
+          <span class="pill ok">24시간</span>
+        </div>
+        <div class="mkt-val num">13,053,944원</div>
+        <div class="num up" style="font-size:13px;font-weight:800;">+3,053,944원 (+30.54%)</div>
+        <div class="mkt-meta" style="margin-top:6px;">현금 3,376,018원 · 보유 2종목</div>
+      </section>
+
+      <section class="card" style="margin-bottom:0;">
+        <div class="card-head">
+          <div class="card-title">🇰🇷 국장 (81411606)</div>
+          <span class="pill acc">×40배 미러링</span>
+        </div>
+        <div class="mkt-val num">10,433,530원</div>
+        <div class="num up" style="font-size:13px;font-weight:800;">+433,530원 (+4.34%)</div>
+        <div class="mkt-meta" style="margin-top:6px;">현금 4,816,330원 · 보유 2종목</div>
+      </section>
+
+      <section class="card" style="margin-bottom:0;">
+        <div class="card-head">
+          <div class="card-title">🇺🇸 미장 (61121230)</div>
+          <span class="pill warn">23:35 재개</span>
+        </div>
+        <div class="mkt-val num">$170,000</div>
+        <div class="num up" style="font-size:13px;font-weight:800;">첫날 +$119.08 (+1.70%)</div>
+        <div class="mkt-meta" style="margin-top:6px;">영웅문S# 438위 · 전승 마감</div>
+      </section>
+    </div>
+
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title">⚡ 공통 매매 원칙 (손익비 1:3.0)</div>
+        <span class="pill acc">3종 봇 동일</span>
+      </div>
+      <div class="grid4">
+        <div class="rule-tile">
+          <div class="k">1회 진입</div>
+          <div class="v num">50%</div>
+          <div class="d">풀매수 · 2종목</div>
+        </div>
+        <div class="rule-tile" style="border-color:rgba(96,165,250,.28);">
+          <div class="k" style="color:#93c5fd;">칼손절</div>
+          <div class="v num dn">-1.0%</div>
+          <div class="d">즉시 전량</div>
+        </div>
+        <div class="rule-tile" style="border-color:rgba(248,113,113,.28);">
+          <div class="k" style="color:#fca5a5;">분할 익절</div>
+          <div class="v num up">+1.5/+3%</div>
+          <div class="d">1/3 · 본전사수</div>
+        </div>
+        <div class="rule-tile" style="border-color:rgba(251,191,36,.3);">
+          <div class="k" style="color:#fde68a;">3차 추격</div>
+          <div class="v num" style="color:#fde68a;">고점 -1%</div>
+          <div class="d">트레일링 스탑</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- TAB 2: 보유 포지션 -->
+  <main class="page" id="page-pos">
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title">🇰🇷 국장 보유 중 (2종목)</div>
+        <span class="pill acc">키움 81411606</span>
+      </div>
+      <div class="row">
+        <div>
+          <div class="row-name">노타 (486990) <span class="pill warn">3차 트레일링</span></div>
+          <div class="row-sub">54주 · 평단 22,600원 → 23,800원</div>
+        </div>
+        <div class="row-right">
+          <div class="row-val num up">+5.31%</div>
+          <div class="row-sub num up">+64,800원</div>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <div class="row-name">OCI홀딩스 (010060) <span class="pill acc">종가베팅 4/4</span></div>
+          <div class="row-sub">19주 · 평단 227,079원 → 228,000원</div>
+        </div>
+        <div class="row-right">
+          <div class="row-val num up">+0.41%</div>
+          <div class="row-sub num up">+17,499원</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title">🪙 업비트 보유 중 (2종목)</div>
+        <span class="pill ok">24시간 감시</span>
+      </div>
+      <div class="row">
+        <div>
+          <div class="row-name">POD (돌핀) <span class="pill ok">본전사수 활성</span></div>
+          <div class="row-sub">5,845.22개 · 평단 520.0원 → 528.0원</div>
+        </div>
+        <div class="row-right">
+          <div class="row-val num up">+1.54%</div>
+          <div class="row-sub num up">+46,762원</div>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <div class="row-name">HYPER (하이퍼레인) <span class="pill">2차 보유</span></div>
+          <div class="row-sub">137,900.59개 · 평단 48.11원 → 47.8원</div>
+        </div>
+        <div class="row-right">
+          <div class="row-val num dn">-0.64%</div>
+          <div class="row-sub num dn">-42,695원</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title">🇺🇸 미장 대기 (현금 100%)</div>
+        <span class="pill warn">23:35 개장</span>
+      </div>
+      <div class="sub">오늘 밤부터 $170,000 기준(종목당 $85,000 풀매수)으로 자동 진입합니다.</div>
+    </section>
+  </main>
+
+  <!-- TAB 3: 매매 로그 -->
+  <main class="page" id="page-logs">
+    <div class="filter-row" id="logFilters">
+      <button class="chip active" data-mkt="all" type="button">전체</button>
+      <button class="chip" data-mkt="kr" type="button">🇰🇷 국장</button>
+      <button class="chip" data-mkt="ub" type="button">🪙 업비트</button>
+      <button class="chip" data-mkt="us" type="button">🇺🇸 미장</button>
+    </div>
+    <section class="card" id="logList"></section>
+  </main>
+
+  <!-- TAB 4: 원칙·로드맵 -->
+  <main class="page" id="page-rules">
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title">📊 거래대금 필터 기준</div>
+        <span class="pill ok">적용 완료</span>
+      </div>
+      <div class="row">
+        <div>
+          <div class="row-name">수급 돌파 · 스캘핑 · 종가베팅</div>
+          <div class="row-sub">호가 갭·가짜 돌파 방어</div>
+        </div>
+        <div class="row-right num ok" style="font-weight:800;">100억↑</div>
+      </div>
+      <div class="row">
+        <div>
+          <div class="row-name">황금눌림 · 정배열 눌림 · 패닉</div>
+          <div class="row-sub">황금눌림은 5일 +50%↑ 과열 자동 차단</div>
+        </div>
+        <div class="row-right num ok" style="font-weight:800;">50억↑</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title">🚀 정식 앱 출시 로드맵</div>
+        <span class="pill acc">1단계 완료</span>
+      </div>
+      <div class="row">
+        <div><div class="row-name">0단계 · 14일 모의 성적 검증</div><div class="row-sub">12/25 ~ 01/08 · 3종 봇 기록 축적</div></div>
+        <div class="row-right"><span class="pill ok">진행 중</span></div>
+      </div>
+      <div class="row">
+        <div><div class="row-name">1단계 · 독립 PWA 웹앱</div><div class="row-sub">Vercel/Cloudflare 배포 + 홈 화면 아이콘</div></div>
+        <div class="row-right"><span class="pill acc">초안 완성</span></div>
+      </div>
+      <div class="row">
+        <div><div class="row-name">2단계 · 베타 테스트 &amp; 정식 출시</div><div class="row-sub">실시간 API 연동 → 스토어 출시 (Capacitor)</div></div>
+        <div class="row-right"><span class="pill">다음 단계</span></div>
+      </div>
+    </section>
+  </main>
+
+  <p class="note">본 화면은 데이터 필터링·모의투자 검증 도구이며, 투자 판단과 책임은 이용자 본인에게 있습니다.</p>
+</div>
+
+<nav class="tabbar">
+  <button class="tab active" data-tab="dash" type="button"><span class="ico">📊</span>대시보드</button>
+  <button class="tab" data-tab="pos" type="button"><span class="ico">💼</span>보유</button>
+  <button class="tab" data-tab="logs" type="button"><span class="ico">🧾</span>로그</button>
+  <button class="tab" data-tab="rules" type="button"><span class="ico">⚙️</span>원칙</button>
+</nav>
+
+<script>
+const LOGS = [
+  {mkt:"ub", badge:"🪙", time:"12/29 12:50", title:"POD 1차 분할 익절 (1/3)", desc:"528.0원 · 본전 사수 활성", val:"+23,381원 (+1.54%)", cls:"up"},
+  {mkt:"kr", badge:"🇰🇷", time:"12/29 12:45", title:"OCI홀딩스 1차 신규 (종가베팅 4/4)", desc:"227,500원 · 키움 600주 (0177675)", val:"3,412,500원", cls:""},
+  {mkt:"kr", badge:"🇰🇷", time:"12/29 12:45", title:"노타 2차 분할 익절 (1/3)", desc:"23,350원 · 3차 트레일링 활성 (0177668)", val:"+39,750원 (+3.32%)", cls:"up"},
+  {mkt:"kr", badge:"🇰🇷", time:"12/29 12:45", title:"바이오니아 전량 원칙 칼손절", desc:"9,655원 · 키움 21,120주 (0177656)", val:"-77,616원 (-1.50%)", cls:"dn"},
+  {mkt:"ub", badge:"🪙", time:"12/29 12:20", title:"POD 전량 원칙 칼손절 후 재진입", desc:"520.0원 · 돌파 3/4", val:"-86,596원 (-1.89%)", cls:"dn"},
+  {mkt:"ub", badge:"🪙", time:"12/29 10:20", title:"HYPER 과열 2/4 조기 익절", desc:"50.5원 · 96,368개", val:"+202,375원 (+4.34%)", cls:"up"},
+  {mkt:"ub", badge:"🪙", time:"12/29 10:20", title:"AXIS 과열 2/4 조기 익절", desc:"106.0원 · 69,457개", val:"+153,478원 (+2.13%)", cls:"up"},
+  {mkt:"us", badge:"🇺🇸", time:"12/29 05:51", title:"NVDA 마감 전량 익절 (키움 61121230)", desc:"$141.75 · 14주 (000012454)", val:"+$45.64 (+2.35%)", cls:"up"},
+  {mkt:"us", badge:"🇺🇸", time:"12/29 05:51", title:"AMD 마감 전량 익절 (키움 61121230)", desc:"$480.95 · 4주 (000012452)", val:"+$43.40 (+2.31%)", cls:"up"}
+];
+
+function renderLogs(filter="all"){
+  const el = document.getElementById("logList");
+  const rows = filter === "all" ? LOGS : LOGS.filter(l => l.mkt === filter);
+  el.innerHTML = rows.map(l => `
+    <div class="row">
+      <div>
+        <div class="row-name">${l.badge} ${l.title}</div>
+        <div class="row-sub">${l.time} · ${l.desc}</div>
+      </div>
+      <div class="row-right"><div class="row-val num ${l.cls}">${l.val}</div></div>
+    </div>
+  `).join("");
+}
+renderLogs();
+
+document.querySelectorAll(".tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("page-" + btn.dataset.tab).classList.add("active");
+    window.scrollTo({top:0,behavior:"smooth"});
+  });
+});
+
+document.querySelectorAll("#logFilters .chip").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#logFilters .chip").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderLogs(btn.dataset.mkt);
+  });
+});
+
+let deferredPrompt = null;
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  const b = document.getElementById("btnInstall");
+  b.style.display = "inline-block";
+  b.onclick = async () => {
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    b.style.display = "none";
+    document.getElementById("installBox").style.display = "none";
+  };
+});
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>

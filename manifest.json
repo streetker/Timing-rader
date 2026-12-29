@@ -1,0 +1,19 @@
+{
+  "name": "타이밍 레이더 · 통합 자동매매",
+  "short_name": "타이밍 레이더",
+  "description": "업비트·국장(키움 81411606)·미장(키움 61121230) 모의 자동매매 통합 대시보드",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b0f17",
+  "theme_color": "#0b0f17",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
