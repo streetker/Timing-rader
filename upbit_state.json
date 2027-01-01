@@ -1,7 +1,7 @@
 {
-  "source": "mini_app_sync",
-  "updatedAt": "2027-01-01T16:03:15+09:00",
-  "cash": 34152.0,
+  "source": "github_actions",
+  "updatedAt": "2027-01-01 17:06:29",
+  "cash": 34152,
   "seed": 10000000.0,
   "positions": {
     "KRW-BTC": {
@@ -11,7 +11,8 @@
       "qty": 0.09560521154782824,
       "avg": 66427000.0,
       "buyStage": 1,
-      "sellStage": 0
+      "sellStage": 0,
+      "peakPrice": 66702000.0
     },
     "KRW-ETH": {
       "market": "KRW-ETH",
@@ -20,7 +21,8 @@
       "qty": 2.957350162112089,
       "avg": 2159000.0,
       "buyStage": 1,
-      "sellStage": 0
+      "sellStage": 0,
+      "peakPrice": 2162000.0
     }
   },
   "cooldown": {},
@@ -888,5 +890,10 @@
       "time": "12/29 21:50",
       "auto": true
     }
-  ]
+  ],
+  "seedCash": 10000000.0,
+  "mode": "breakout",
+  "slCooldown": {},
+  "prealertSent": {},
+  "engine": "cloud_bots/upbit_cloud_bot.py"
 }
