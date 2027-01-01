@@ -1,19 +1,9 @@
 {
   "source": "github_actions",
-  "updatedAt": "2027-01-02 02:10:37",
-  "cash": 34152,
+  "updatedAt": "2027-01-02 06:20:42",
+  "cash": 6256139,
   "seed": 10000000.0,
   "positions": {
-    "KRW-BTC": {
-      "market": "KRW-BTC",
-      "symbol": "BTC",
-      "name": "비트코인",
-      "qty": 0.09560521154782824,
-      "avg": 66427000.0,
-      "buyStage": 1,
-      "sellStage": 0,
-      "peakPrice": 66935000.0
-    },
     "KRW-ETH": {
       "market": "KRW-ETH",
       "symbol": "ETH",
@@ -27,6 +17,22 @@
   },
   "cooldown": {},
   "logs": [
+    {
+      "side": "SELL",
+      "market": "KRW-BTC",
+      "symbol": "BTC",
+      "name": "비트코인",
+      "qty": 0.09560521154782824,
+      "price": 65080000.0,
+      "avg": 66427000.0,
+      "pnl": -128780,
+      "pnlPct": -2.03,
+      "tag": "손절",
+      "reason": "원칙 칼손절 (-2.03%)",
+      "time": "1/2 06:20",
+      "auto": true,
+      "ts": 1798838442760
+    },
     {
       "side": "BUY",
       "market": "KRW-ETH",
@@ -893,7 +899,11 @@
   ],
   "seedCash": 10000000.0,
   "mode": "breakout",
-  "slCooldown": {},
-  "prealertSent": {},
+  "slCooldown": {
+    "KRW-BTC": 1798840242.760921
+  },
+  "prealertSent": {
+    "pre_sl_KRW-ETH": 1798838442.760921
+  },
   "engine": "cloud_bots/upbit_cloud_bot.py"
 }
