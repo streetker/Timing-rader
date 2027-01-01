@@ -8,8 +8,10 @@
 규칙 (미니앱 paper_bot / 집 PC 1초 봇과 동일):
   · 최대 2코인, 슬롯 50% 풀매수(총자산 기준 복리)
   · 손절 -2.0% · 1차 익절 +4.5%(1/3) · 2차 익절 +9.0%(남은 절반 → 1/3) · 3차 고점 대비 -2.0% 트레일링
-  · 1차 익절 후 본전 사수 +0.2% · 과열 2/4↑ & +2%↑ 조기 익절 · 손절 코인 30분 진입 쿨타임
+  · 1차 익절 후 본전 스탑(평단×1.001 = 본전+0.1% 수수료 버퍼) · 과열 2/4↑ & +2%↑ 조기 익절 · 손절 코인 30분 진입 쿨타임
+  · 3연속 손절 서킷브레이커: 최근 SELL 3건이 모두 손실이면 마지막 손절로부터 2시간 신규 진입 차단(보유 종목 청산은 계속)
   · 24h 거래대금 500억↑ · 단가 100원↑ · 스테이블코인 제외
+  · 신규 진입을 건너뛴 사유는 한 줄 JSON(entry_skip)으로 항상 출력
 
 안전장치:
   · upbit_state.json 의 source 가 "pc_1s_daemon" 이고 updatedAt 이 2시간 이내면 → 집 PC 장부를 존중하고
@@ -22,9 +24,11 @@
 """
 import json
 import os
+import re
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
@@ -49,9 +53,13 @@ SLOT_PCT = 0.20      # 1종목당 총자산 20%
 TP1_PCT = 4.5
 TP2_PCT = 9.0
 TRAIL_DROP_PCT = 2.0
-BREAKEVEN_LOCK_PCT = 0.2
+BREAKEVEN_STOP_MULT = 1.001   # 1차 익절 후 본전 스탑 바닥 = 평단 × 1.001 (본전 + 0.1% 수수료 버퍼)
 SL_PCT = -2.0
 SL_COOLDOWN_SEC = 1800
+
+# 서킷브레이커 — 최근 SELL 3건이 연속 손실이면 마지막 손절 시각부터 2시간 신규 진입 차단
+CIRCUIT_BREAKER_LOSSES = 3
+CIRCUIT_BREAKER_COOLDOWN_SEC = 7200
 
 # 사고팔기 직전 예비 알림 (동일 종목·종류 30분 중복 방지)
 PREALERT_COOLDOWN_SEC = 1800
@@ -189,6 +197,132 @@ def _round_price(p):
     if p >= 1:
         return round(p, 2)
     return round(p, 4)
+
+
+# ─── 매매 규칙 (순수 함수 — 단위 테스트 대상) ────────────────────────────────
+def is_tp1_done(pos):
+    """1차 익절 완료 여부 — tp1Done 플래그 또는 sellStage >= 1."""
+    return bool(pos.get("tp1Done")) or int(pos.get("sellStage", 0) or 0) >= 1
+
+
+def breakeven_stop_price(avg, pos):
+    """본전 스탑 바닥가(avg × 1.001). 1차 익절 전이면 None(미적용)."""
+    if not is_tp1_done(pos):
+        return None
+    return float(avg) * BREAKEVEN_STOP_MULT
+
+
+def evaluate_sell_rule(price, avg, qty, s_stage, tp1_done, trail_dd, sell_hits, peak=0.0):
+    """보유 종목 청산 판정(순수 함수).
+
+    반환: {rule, sell_qty, close_all, new_s_stage, reason}
+    청산 규칙 우선순위:
+      1) 본전 스탑 — 1차 익절 완료(tp1Done 또는 sellStage>=1) 후 price <= avg×1.001 이면 전량 청산
+      2) 트레일링(2차 후 고점 대비 -2.0%) → 3) 원칙 칼손절(-2.0%) → 4) 과열 조기익절 → 5) 2차 분할 → 6) 1차 분할
+    """
+    pnl_pct = ((price / avg) - 1.0) * 100.0 if avg > 0 else 0.0
+    armed = bool(tp1_done) or int(s_stage) >= 1
+    if armed and avg > 0 and price <= avg * BREAKEVEN_STOP_MULT:
+        return {
+            "rule": "breakeven_stop", "sell_qty": qty, "close_all": True, "new_s_stage": int(s_stage),
+            "reason": f"본전 스탑 청산 ({pnl_pct:+.2f}% · 평단×{BREAKEVEN_STOP_MULT:.3f} 이탈)",
+        }
+    if s_stage >= 2 and trail_dd <= -TRAIL_DROP_PCT:
+        return {
+            "rule": "trailing", "sell_qty": qty, "close_all": True, "new_s_stage": 3,
+            "reason": f"트레일링 스탑 익절 ({pnl_pct:+.2f}%, 고점 {peak:,.1f} 대비 {trail_dd:+.2f}%)",
+        }
+    if pnl_pct <= SL_PCT:
+        return {
+            "rule": "stop_loss", "sell_qty": qty, "close_all": True, "new_s_stage": int(s_stage),
+            "reason": f"원칙 칼손절 ({pnl_pct:+.2f}%)",
+        }
+    if sell_hits >= 2 and pnl_pct > 2.0 and s_stage < 2:
+        return {
+            "rule": "overheat_tp", "sell_qty": qty, "close_all": True, "new_s_stage": 3,
+            "reason": f"과열 {sell_hits}/4 조기 익절 ({pnl_pct:+.2f}%)",
+        }
+    if s_stage == 1 and pnl_pct >= TP2_PCT:
+        return {
+            "rule": "tp2", "sell_qty": qty * 0.5, "close_all": False, "new_s_stage": 2,
+            "reason": f"2차 분할 익절 1/3 ({pnl_pct:+.2f}% · 3차 트레일링 활성)",
+        }
+    if s_stage == 0 and pnl_pct >= TP1_PCT:
+        return {
+            "rule": "tp1", "sell_qty": qty / 3.0, "close_all": False, "new_s_stage": 1,
+            "reason": f"1차 분할 익절 1/3 ({pnl_pct:+.2f}%)",
+        }
+    return {
+        "rule": None, "sell_qty": 0.0, "close_all": False,
+        "new_s_stage": int(s_stage), "reason": None,
+    }
+
+
+_TIMELBL_RE = re.compile(r"^(\d{1,2})/(\d{1,2})\s+(\d{1,2}):(\d{2})$")
+
+
+def log_ts_seconds(log, now_dt=None):
+    """로그 시각을 epoch 초로. ts(ms 또는 초) 우선, 없으면 'M/D HH:MM'(KST) 파싱. 실패 시 None."""
+    if not isinstance(log, dict):
+        return None
+    ts = log.get("ts")
+    if ts not in (None, ""):
+        try:
+            v = float(ts)
+            return v / 1000.0 if v > 1e11 else v
+        except (TypeError, ValueError):
+            pass
+    m = _TIMELBL_RE.match(str(log.get("time") or "").strip())
+    if not m:
+        return None
+    mo, da, hh, mm = map(int, m.groups())
+    now_dt = now_dt or now_kst()
+    year = now_dt.year - (1 if mo > now_dt.month else 0)  # 12월→1월 연도 넘김 보정
+    try:
+        return datetime(year, mo, da, hh, mm, tzinfo=KST).timestamp()
+    except ValueError:
+        return None
+
+
+def circuit_breaker_status(logs, now_ts, now_dt=None):
+    """3연속 손절 서킷브레이커.
+
+    logs 는 최신순. SELL 로그만 추려 최근 3건이 모두 pnl < 0 이면
+    마지막 손절 로그 시각 + 2시간까지 신규 진입을 차단한다(보유 종목 청산은 별도로 계속).
+    """
+    sells = [l for l in (logs or []) if isinstance(l, dict) and l.get("side") == "SELL"]
+    streak = 0
+    for l in sells:
+        try:
+            pnl = float(l.get("pnl", 0) or 0)
+        except (TypeError, ValueError):
+            break
+        if pnl < 0:
+            streak += 1
+        else:
+            break
+    base = {"active": False, "reason": None, "streak": streak, "until": None,
+            "latestLossTs": None, "retryAfterSec": 0}
+    recent = sells[:CIRCUIT_BREAKER_LOSSES]
+    if len(recent) < CIRCUIT_BREAKER_LOSSES or streak < CIRCUIT_BREAKER_LOSSES:
+        return base
+    ts_list = [t for t in (log_ts_seconds(l, now_dt) for l in recent) if t is not None]
+    if not ts_list:
+        return base  # 시각을 알 수 없으면 차단하지 않는다
+    latest = max(ts_list)
+    until = latest + CIRCUIT_BREAKER_COOLDOWN_SEC
+    if now_ts < until:
+        return {"active": True, "reason": "circuit_breaker_cooling", "streak": streak,
+                "until": until, "latestLossTs": latest, "retryAfterSec": round(until - now_ts)}
+    return {**base, "until": until, "latestLossTs": latest}
+
+
+def log_entry_skip(reason, **detail):
+    """신규 진입을 건너뛴 이유를 한 줄 JSON으로 남긴다."""
+    payload = {"event": "entry_skip", "reason": reason}
+    payload.update({k: v for k, v in detail.items() if v is not None})
+    print(json.dumps(payload, ensure_ascii=False), flush=True)
+    return payload
 
 
 def overheat_hits(rows):
@@ -472,30 +606,13 @@ def main():
                          f"예비 조기익절 · {pos['name']}({sym}) 현재 {pnl_pct:+.2f}% @ {fmt_price(price)} "
                          f"| 과열 {sell_hits}/4 ({oh_detail})")
 
-        sell_qty = 0.0
-        sell_reason = None
-        new_s_stage = s_stage
-        close_all = False
-
-        if s_stage >= 1 and pnl_pct <= BREAKEVEN_LOCK_PCT:
-            sell_qty, close_all = qty, True
-            sell_reason = f"본전 사수 청산 ({pnl_pct:+.2f}%)"
-        elif s_stage >= 2 and trail_dd <= -TRAIL_DROP_PCT:
-            sell_qty, close_all, new_s_stage = qty, True, 3
-            sell_reason = f"트레일링 스탑 익절 ({pnl_pct:+.2f}%, 고점 {peak:,.1f} 대비 {trail_dd:+.2f}%)"
-        elif pnl_pct <= SL_PCT:
-            sell_qty, close_all = qty, True
-            sell_reason = f"원칙 칼손절 ({pnl_pct:+.2f}%)"
-        elif sell_hits >= 2 and pnl_pct > 2.0 and s_stage < 2:
-            sell_qty, close_all, new_s_stage = qty, True, 3
-            sell_reason = f"과열 {sell_hits}/4 조기 익절 ({pnl_pct:+.2f}%)"
-        elif s_stage == 1 and pnl_pct >= TP2_PCT:
-            sell_qty, new_s_stage = qty * 0.5, 2   # 남은 2/3 중 절반 = 원래 1/3
+        decision = evaluate_sell_rule(price, avg, qty, s_stage, is_tp1_done(pos), trail_dd, sell_hits, peak=peak)
+        sell_qty = decision["sell_qty"]
+        sell_reason = decision["reason"]
+        new_s_stage = decision["new_s_stage"]
+        close_all = decision["close_all"]
+        if decision["rule"] == "tp2":
             pos["peakPrice"] = price
-            sell_reason = f"2차 분할 익절 1/3 ({pnl_pct:+.2f}% · 3차 트레일링 활성)"
-        elif s_stage == 0 and pnl_pct >= TP1_PCT:
-            sell_qty, new_s_stage = qty / 3.0, 1
-            sell_reason = f"1차 분할 익절 1/3 ({pnl_pct:+.2f}%)"
 
         if sell_qty > 0:
             sell_qty = min(sell_qty, qty)
@@ -523,6 +640,8 @@ def main():
             else:
                 pos["qty"] = qty - sell_qty
                 pos["sellStage"] = new_s_stage
+                if new_s_stage >= 1:
+                    pos["tp1Done"] = True   # 1차 익절 완료 → 다음 주기부터 본전 스탑(avg×1.001) 무장
                 positions[mkt] = pos
             state_dirty = True
             continue
@@ -535,42 +654,70 @@ def main():
             save_state()
         send_alerts(phase1_trades, price_map)
 
-    # ── 2) 신규 진입 (최대 2종목, 슬롯 50% 풀매수) ────────────────────────
+    # ── 2) 신규 진입 (종목 수 무제한, 슬롯 20% · 3연속 손절 서킷브레이커) ────
     screener_info = {}
     phase2_trades = []
-    if len(positions) < MAX_POSITIONS and cash >= MIN_ORDER_WON:
+    entry_skips = []
+    cb = circuit_breaker_status(logs, now_ts, now)
+    if cb["active"]:
+        entry_skips.append(log_entry_skip(
+            "circuit_breaker_cooling", streak=cb["streak"], retryAfterSec=cb["retryAfterSec"],
+            until=datetime.fromtimestamp(cb["until"], KST).strftime("%Y-%m-%d %H:%M:%S")))
+    elif len(positions) >= MAX_POSITIONS:
+        entry_skips.append(log_entry_skip("max_positions", positions=len(positions), maxPositions=MAX_POSITIONS))
+    elif cash < MIN_ORDER_WON:
+        entry_skips.append(log_entry_skip("low_cash", cash=round(cash), minOrder=MIN_ORDER_WON))
+    else:
         scr = None
         try:
             scr = run_screener()
         except Exception as e:  # noqa: BLE001
             print(f"[warn] 스크리너 실패: {str(e)[:120]}", flush=True)
+        if not scr:
+            entry_skips.append(log_entry_skip("screener_unavailable", mode=mode))
         if scr:
             md = (scr.get("modes") or {}).get(mode) or {}
             cands = md.get("items") or []
             screener_info = {"scanned": scr.get("scanned"), "mode": mode,
                              "candidates": [f"{c['symbol']}({c.get('boHits' if mode == 'breakout' else ('panicHits' if mode == 'panic' else 'pullbackHits'))}/4)" for c in cands]}
             hits_key = {"panic": "panicHits", "pullback": "pullbackHits", "breakout": "boHits"}[mode]
+            if not cands:
+                entry_skips.append(log_entry_skip("no_candidates", mode=mode))
             for c in cands:
-                if len(positions) >= MAX_POSITIONS or cash < MIN_ORDER_WON:
+                sym_c = c.get("symbol", str(c.get("market", "")).replace("KRW-", ""))
+                if len(positions) >= MAX_POSITIONS:
+                    entry_skips.append(log_entry_skip("max_positions", symbol=sym_c, positions=len(positions), maxPositions=MAX_POSITIONS))
+                    break
+                if cash < MIN_ORDER_WON:
+                    entry_skips.append(log_entry_skip("low_cash", symbol=sym_c, cash=round(cash), minOrder=MIN_ORDER_WON))
                     break
                 mkt = c["market"]
-                if mkt in positions or mkt in STABLECOINS:
+                if mkt in positions:
+                    entry_skips.append(log_entry_skip("already_holding", symbol=sym_c))
+                    continue
+                if mkt in STABLECOINS:
+                    entry_skips.append(log_entry_skip("stablecoin", symbol=sym_c))
                     continue
                 price = float(c.get("price") or 0)
                 if price < MIN_COIN_PRICE:
+                    entry_skips.append(log_entry_skip("price_too_low", symbol=sym_c, price=price, minPrice=MIN_COIN_PRICE))
                     continue
                 if float(c.get("val24Eok", 0) or 0) * 1e8 < MIN_24H_VOL_KRW:
+                    entry_skips.append(log_entry_skip("low_volume", symbol=sym_c, val24Eok=c.get("val24Eok")))
                     continue
                 if float(sl_cd.get(mkt, 0) or 0) > now_ts:
+                    entry_skips.append(log_entry_skip("sl_cooldown", symbol=sym_c, remainSec=round(float(sl_cd.get(mkt, 0) or 0) - now_ts)))
                     continue
                 if mode in ("breakout", "pullback") and (
                         float(c.get("rsi", 50)) >= 75 or float(c.get("ratio", 0)) >= 18.0):
+                    entry_skips.append(log_entry_skip("overheated_filter", symbol=sym_c, rsi=c.get("rsi"), ratio=c.get("ratio")))
                     continue
 
                 est_total = cash + sum(float(p.get("qty", 0)) * float(p.get("avg", 0)) for p in positions.values())
                 slot = max(MIN_ORDER_WON * 2, round(est_total * SLOT_PCT))
                 budget = min(cash, slot)
                 if budget < MIN_ORDER_WON:
+                    entry_skips.append(log_entry_skip("low_cash", symbol=sym_c, cash=round(cash), minOrder=MIN_ORDER_WON))
                     break
                 qty = budget / price
                 cash -= budget
@@ -621,6 +768,9 @@ def main():
         "source": "github_actions", "cash": round(cash), "total": round(total),
         "totalReturnPct": round(ret, 2), "trades": trades, "positions": pos_rows,
         "screener": screener_info,
+        "circuitBreaker": {"active": cb["active"], "streak": cb["streak"],
+                           "retryAfterSec": cb["retryAfterSec"]},
+        "entrySkips": entry_skips,
         "discord": {"configured": dn.is_configured(), "sent": n_sent, "not_sent": n_fail},
     }
     emit(result)
