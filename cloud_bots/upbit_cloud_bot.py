@@ -387,10 +387,11 @@ def main():
 
     def try_prealert(key, text):
         if now_ts - float(pre_sent.get(key, 0)) < PREALERT_COOLDOWN_SEC:
-            return
+            return False
         pre_sent[key] = now_ts
         ok, res = dn.send(dn.compose_prealert(BOT_LABEL, text), dry_run=dry_run, label="upbit-cloud")
         notice_results.append({"ok": ok, "result": res, "prealert": key})
+        return bool(ok)
 
     # ── 0) 집 PC 1초 봇 장부 존중 ─────────────────────────────────────────
     src = st.get("source")
@@ -575,6 +576,13 @@ def main():
                 cash -= budget
                 sym = c.get("symbol", mkt.replace("KRW-", ""))
                 reason = f"1차 분할 매수 · {md.get('title', mode)} {c.get(hits_key, 0)}/4"
+                # ⚡ 선행 매매용 60초 사전 예고 알림 (실제 모의 진입 1분 전에 디스코드 먼저 발송)
+                pre_buy_ok = try_prealert(
+                    f"pre_buy_{mkt}",
+                    f"예비 매수 · {c.get('name', mkt)}({sym}) @ {fmt_price(price)} | 60초 뒤 모의 진입 예정 ({reason})",
+                )
+                if pre_buy_ok and not dry_run:
+                    time.sleep(60)
                 pos_obj = {
                     "market": mkt, "symbol": sym, "name": c.get("name", mkt),
                     "qty": qty, "avg": price, "peakPrice": price,
