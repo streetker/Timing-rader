@@ -8,7 +8,7 @@
       "name": "비트코인",
       "qty": 0.09560521154782824,
       "avg": 66427000.0,
-      "peakPrice": 66427000.0,
+      "peakPrice": 66495000.0,
       "buyStage": 1,
       "sellStage": 0,
       "enteredAt": "2027-01-01 05:50"
@@ -844,7 +844,8 @@
   "prealertSent": {},
   "mode": "breakout",
   "autoOn": true,
-  "updatedAt": "2027-01-01 09:55:00",
-  "source": "seed_miniapp",
-  "note": "미니앱 업비트 모의 상태(2027-01-01 09:50 기준)에서 시드. 피클 크레딧 소진으로 미니앱 봇이 멈추면 GitHub Actions 클라우드 봇이 이 장부로 인수한다."
+  "updatedAt": "2027-01-01 14:50:17",
+  "source": "github_actions",
+  "note": "미니앱 업비트 모의 상태(2027-01-01 09:50 기준)에서 시드. 피클 크레딧 소진으로 미니앱 봇이 멈추면 GitHub Actions 클라우드 봇이 이 장부로 인수한다.",
+  "engine": "cloud_bots/upbit_cloud_bot.py"
 }
