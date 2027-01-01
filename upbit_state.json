@@ -1,6 +1,6 @@
 {
   "source": "github_actions",
-  "updatedAt": "2027-01-01 20:23:08",
+  "updatedAt": "2027-01-01 22:50:37",
   "cash": 34152,
   "seed": 10000000.0,
   "positions": {
@@ -12,7 +12,7 @@
       "avg": 66427000.0,
       "buyStage": 1,
       "sellStage": 0,
-      "peakPrice": 66933000.0
+      "peakPrice": 66935000.0
     },
     "KRW-ETH": {
       "market": "KRW-ETH",
@@ -22,7 +22,7 @@
       "avg": 2159000.0,
       "buyStage": 1,
       "sellStage": 0,
-      "peakPrice": 2185000.0
+      "peakPrice": 2190000.0
     }
   },
   "cooldown": {},
