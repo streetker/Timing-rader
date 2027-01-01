@@ -9,6 +9,137 @@ GitHub Actions(무료 · 24시간)에서 계속 돌아갑니다. **디스코드 
 
 ---
 
+## 0) 워크플로 파일 만들기 (처음 한 번, 파일 1개)
+
+`.github/workflows/cloud-bots.yml` 파일 하나가 세 봇의 스케줄러입니다. 아직 없으면 웹에서 30초면 만듭니다.
+
+1. GitHub에서 이 저장소 → `Add file` → `Create new file`
+2. 파일 이름 칸에 **`.github/workflows/cloud-bots.yml`** 를 통째로 입력 (`.github/workflows` 폴더는 자동으로 생깁니다)
+3. 아래 코드 블록을 **그대로 복사해서 붙여넣기** → 오른쪽 위 초록색 `Commit changes...` → `Commit changes`
+
+```yaml
+name: Timing Radar Cloud Bots (3종 통합)
+
+# ☁️ 무중단 모의 자동매매 3종을 한 파일로 묶은 통합 워크플로.
+#   · 업비트 : */10 * * * *      (24시간, 10분마다)
+#   · 국장   : */15 0-11 * * 1-5 (평일 KST 09:00~20:45, 15분마다)
+#   · 미장   : */30 14-21 * * 1-5(평일 UTC 14:00~21:30, 30분마다)
+# 수동 실행(workflow_dispatch)하면 세 봇이 한 번에 한 번씩 돕니다.
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+    - cron: '*/15 0-11 * * 1-5'
+    - cron: '*/30 14-21 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cloud-bots-${{ github.event.schedule || 'manual' }}
+  cancel-in-progress: false
+
+jobs:
+  upbit:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '*/10 * * * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run Upbit cloud bot
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: python3 cloud_bots/upbit_cloud_bot.py
+      - name: Commit upbit_state.json
+        if: always()
+        run: |
+          git config user.name "timing-radar-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add upbit_state.json
+          if git diff --cached --quiet; then echo "no state change"; exit 0; fi
+          git commit -m "chore(upbit): cloud bot state sync [skip ci]"
+          for i in 1 2 3; do
+            if ! git pull --rebase --autostash origin main; then git rebase --abort 2>/dev/null || true; fi
+            if git push origin HEAD:main; then echo "pushed upbit_state.json"; exit 0; fi
+            sleep 4
+          done
+          echo "::error::state push failed after 3 attempts"
+          exit 1
+
+  kr:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '*/15 0-11 * * 1-5'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run KR cloud bot
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          KIWOOM_MOCK_APP_KEY: ${{ secrets.KIWOOM_MOCK_APP_KEY }}
+          KIWOOM_MOCK_APP_SECRET: ${{ secrets.KIWOOM_MOCK_APP_SECRET }}
+        run: python3 cloud_bots/kr_cloud_bot.py
+      - name: Commit kr_state.json
+        if: always()
+        run: |
+          git config user.name "timing-radar-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add kr_state.json
+          if git diff --cached --quiet; then echo "no state change"; exit 0; fi
+          git commit -m "chore(kr): cloud bot state sync [skip ci]"
+          for i in 1 2 3; do
+            if ! git pull --rebase --autostash origin main; then git rebase --abort 2>/dev/null || true; fi
+            if git push origin HEAD:main; then echo "pushed kr_state.json"; exit 0; fi
+            sleep 4
+          done
+          echo "::error::state push failed after 3 attempts"
+          exit 1
+
+  us:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '*/30 14-21 * * 1-5'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run US cloud bot
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          KIWOOM_MOCK_APP_KEY: ${{ secrets.KIWOOM_MOCK_APP_KEY }}
+          KIWOOM_MOCK_APP_SECRET: ${{ secrets.KIWOOM_MOCK_APP_SECRET }}
+        run: python3 cloud_bots/us_cloud_bot.py
+      - name: Commit us_state.json
+        if: always()
+        run: |
+          git config user.name "timing-radar-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add us_state.json
+          if git diff --cached --quiet; then echo "no state change"; exit 0; fi
+          git commit -m "chore(us): cloud bot state sync [skip ci]"
+          for i in 1 2 3; do
+            if ! git pull --rebase --autostash origin main; then git rebase --abort 2>/dev/null || true; fi
+            if git push origin HEAD:main; then echo "pushed us_state.json"; exit 0; fi
+            sleep 4
+          done
+          echo "::error::state push failed after 3 attempts"
+          exit 1
+```
+
+> 저장 공간을 줄이고 싶은 분은 봇별 3개 파일로 나눠도 똑같이 동작합니다: `.github/workflows/upbit-bot.yml`, `kr-bot.yml`, `us-bot.yml` (셋 중 **한 방식만** 쓰세요).
+
 ## 1) Secrets 등록 (30초)
 
 👉 **https://github.com/streetker/Timing-rader/settings/secrets/actions**
@@ -28,7 +159,7 @@ GitHub Actions(무료 · 24시간)에서 계속 돌아갑니다. **디스코드 
 ## 2) 잘 도는지 30초 확인
 
 1. 👉 **https://github.com/streetker/Timing-rader/actions** 에 들어갑니다.
-2. 왼쪽에서 `Upbit Cloud Bot` → `Run workflow` → `Run workflow` 를 누릅니다(수동 즉시 실행).
+2. 왼쪽에서 `Timing Radar Cloud Bots (3종 통합)` → `Run workflow` → `Run workflow` 를 누릅니다(수동 즉시 실행 — 세 봇이 한 번씩 돕니다).
 3. 1~2분 뒤 초록 체크가 뜨고, 로그에 아래가 보이면 성공:
 
 ```
@@ -41,11 +172,11 @@ GitHub Actions(무료 · 24시간)에서 계속 돌아갑니다. **디스코드 
 
 ## 3) 무엇이 언제 도나
 
-| 봇 | 파일 | 실행 시각 (KST) | 상태 파일 |
+| 봇 | 실행 시각 (KST) | 크론 (UTC) | 상태 파일 |
 |---|---|---|---|
-| 🪙 업비트 | `.github/workflows/upbit-bot.yml` | **10분마다 24시간** | `upbit_state.json` |
-| 🇰🇷 국장 | `.github/workflows/kr-bot.yml` | 평일 **09:00~15:30** (15분마다, 09:00~20:45 크론) | `kr_state.json` |
-| 🇺🇸 미장 | `.github/workflows/us-bot.yml` | 평일 **23:30~06:00** (30분마다, 미국 동부시간 09:30~16:00 기준) | `us_state.json` |
+| 🪙 업비트 | **10분마다 24시간** | `*/10 * * * *` | `upbit_state.json` |
+| 🇰🇷 국장 | 평일 **09:00~15:30** (15분마다) | `*/15 0-11 * * 1-5` | `kr_state.json` |
+| 🇺🇸 미장 | 평일 **23:30~06:00** (30분마다, 미국 동부시간 09:30~16:00 기준) | `*/30 14-21 * * 1-5` | `us_state.json` |
 
 * 봇이 매매하면 상태 파일을 고쳐서 저장소에 자동 커밋(`[skip ci]`)합니다. 커밋이 곧 "살아있다"는 증거입니다.
 * GitHub Actions 무료 크론은 **몇 분 늦게** 도는 일이 흔합니다(특히 정각·30분). 10분 크론이 12~17분 간격으로 보일 수 있지만 정상입니다.
