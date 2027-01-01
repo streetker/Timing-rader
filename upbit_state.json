@@ -1,6 +1,8 @@
 {
-  "seedCash": 10000000.0,
-  "cash": 6721674,
+  "source": "mini_app_sync",
+  "updatedAt": "2027-01-01T16:03:15+09:00",
+  "cash": 34152.0,
+  "seed": 10000000.0,
   "positions": {
     "KRW-BTC": {
       "market": "KRW-BTC",
@@ -8,13 +10,56 @@
       "name": "비트코인",
       "qty": 0.09560521154782824,
       "avg": 66427000.0,
-      "peakPrice": 66774000.0,
       "buyStage": 1,
-      "sellStage": 0,
-      "enteredAt": "2027-01-01 05:50"
+      "sellStage": 0
+    },
+    "KRW-ETH": {
+      "market": "KRW-ETH",
+      "symbol": "ETH",
+      "name": "이더리움",
+      "qty": 2.957350162112089,
+      "avg": 2159000.0,
+      "buyStage": 1,
+      "sellStage": 0
     }
   },
+  "cooldown": {},
   "logs": [
+    {
+      "side": "BUY",
+      "market": "KRW-ETH",
+      "symbol": "ETH",
+      "name": "이더리움",
+      "qty": 2.957350162112089,
+      "price": 2159000.0,
+      "time": "1/1 14:50",
+      "auto": true
+    },
+    {
+      "side": "SELL",
+      "market": "KRW-STRK",
+      "symbol": "STRK",
+      "name": "스타크넷",
+      "qty": 60520.56481481482,
+      "price": 103.0,
+      "avg": 108.0,
+      "pnl": -302603,
+      "pnlPct": -4.63,
+      "tag": "손절",
+      "reason": "원칙 칼손절 (-4.63%)",
+      "time": "1/1 14:50",
+      "auto": true
+    },
+    {
+      "side": "BUY",
+      "market": "KRW-STRK",
+      "symbol": "STRK",
+      "name": "스타크넷",
+      "qty": 60520.56481481482,
+      "price": 108.0,
+      "time": "1/1 13:20",
+      "auto": true
+    },
     {
       "side": "SELL",
       "market": "KRW-STRK",
@@ -27,9 +72,8 @@
       "pnlPct": 2.86,
       "tag": "익절",
       "reason": "과열 3/4 조기 익절 (+2.86%)",
-      "time": "1/1 15:55",
-      "auto": true,
-      "ts": 1798786553054
+      "time": "1/1 13:20",
+      "auto": true
     },
     {
       "side": "BUY",
@@ -844,15 +888,5 @@
       "time": "12/29 21:50",
       "auto": true
     }
-  ],
-  "slCooldown": {},
-  "prealertSent": {
-    "pre_oh_KRW-STRK": 1798786553.054224
-  },
-  "mode": "breakout",
-  "autoOn": true,
-  "updatedAt": "2027-01-01 15:55:53",
-  "source": "github_actions",
-  "note": "미니앱 업비트 모의 상태(2027-01-01 09:50 기준)에서 시드. 피클 크레딧 소진으로 미니앱 봇이 멈추면 GitHub Actions 클라우드 봇이 이 장부로 인수한다.",
-  "engine": "cloud_bots/upbit_cloud_bot.py"
+  ]
 }
