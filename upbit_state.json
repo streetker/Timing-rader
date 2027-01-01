@@ -1,21 +1,12 @@
 {
-<<<<<<< Updated upstream
-  "source": "github_actions",
-  "updatedAt": "2027-01-02 06:20:42",
-  "cash": 6256139,
-=======
   "source": "mini_app_sync",
   "engine": "mini_app_unified",
-  "updatedAt": "2027-01-02 07:12:31",
+  "updatedAt": "2027-01-02 07:12:52",
   "cash": 3424938.0,
->>>>>>> Stashed changes
   "seed": 10000000.0,
   "seedCash": 10000000.0,
   "mode": "breakout",
   "positions": {
-<<<<<<< Updated upstream
-    "KRW-ETH": {
-=======
     "KRW-ENA": {
       "market": "KRW-ENA",
       "symbol": "ENA",
@@ -169,21 +160,10 @@
     },
     {
       "side": "SELL",
->>>>>>> Stashed changes
       "market": "KRW-ETH",
       "symbol": "ETH",
       "name": "이더리움",
       "qty": 2.957350162112089,
-<<<<<<< Updated upstream
-      "avg": 2159000.0,
-      "buyStage": 1,
-      "sellStage": 0,
-      "peakPrice": 2192000.0
-    }
-  },
-  "cooldown": {},
-  "logs": [
-=======
       "price": 2184000,
       "avg": 2159000,
       "pnl": 73934,
@@ -191,23 +171,6 @@
       "tag": "익절",
       "reason": "수동 전량 매도",
       "time": "1/2 00:21"
-    },
->>>>>>> Stashed changes
-    {
-      "side": "SELL",
-      "market": "KRW-BTC",
-      "symbol": "BTC",
-      "name": "비트코인",
-      "qty": 0.09560521154782824,
-      "price": 65080000.0,
-      "avg": 66427000.0,
-      "pnl": -128780,
-      "pnlPct": -2.03,
-      "tag": "손절",
-      "reason": "원칙 칼손절 (-2.03%)",
-      "time": "1/2 06:20",
-      "auto": true,
-      "ts": 1798838442760
     },
     {
       "side": "BUY",
@@ -1072,19 +1035,5 @@
       "time": "12/29 21:50",
       "auto": true
     }
-<<<<<<< Updated upstream
-  ],
-  "seedCash": 10000000.0,
-  "mode": "breakout",
-  "slCooldown": {
-    "KRW-BTC": 1798840242.760921
-  },
-  "prealertSent": {
-    "pre_sl_KRW-ETH": 1798838442.760921
-  },
-  "engine": "cloud_bots/upbit_cloud_bot.py"
-}
-=======
   ]
 }
->>>>>>> Stashed changes
