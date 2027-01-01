@@ -1,0 +1,398 @@
+{
+  "seedUsd": 170000.0,
+  "cash": 169990.63,
+  "positions": {},
+  "logs": [
+    {
+      "side": "SELL",
+      "code": "META",
+      "qty": 121,
+      "price": 697.69,
+      "pnl": 160.93,
+      "pnlPct": 0.19,
+      "tag": "마감청산",
+      "time": "1/1 05:46",
+      "kiwoom": {
+        "ok": false,
+        "ord_no": null,
+        "ord_uv": "696.64",
+        "return_code": 20,
+        "return_msg": "[2000](RC4024:모의투자 매도가능수량을 확인하세요.)"
+      }
+    },
+    {
+      "side": "SELL",
+      "code": "COIN",
+      "qty": 904,
+      "price": 94.28,
+      "pnl": 786.48,
+      "pnlPct": 0.93,
+      "tag": "마감청산",
+      "time": "1/1 05:46",
+      "kiwoom": {
+        "ok": true,
+        "ord_no": "000011034",
+        "ord_uv": "94.14",
+        "return_code": 0,
+        "return_msg": "모의투자 매도주문완료"
+      }
+    },
+    {
+      "side": "BUY",
+      "code": "META",
+      "qty": 121,
+      "price": 696.36,
+      "reason": "1차 진입 · 미국 모멘텀 (-1.25%) · 지정가 $697.40",
+      "time": "1/1 04:15",
+      "kiwoom": {
+        "ok": false,
+        "ord_no": null,
+        "ord_uv": "697.40",
+        "return_code": 20,
+        "return_msg": "[2000](RC4025:모의투자 주문가능금액을 확인하세요.)"
+      }
+    },
+    {
+      "side": "BUY",
+      "code": "COIN",
+      "qty": 904,
+      "price": 93.41,
+      "reason": "1차 진입 · 미국 모멘텀 (+0.12%) · 지정가 $93.55",
+      "time": "1/1 04:15",
+      "kiwoom": {
+        "ok": true,
+        "ord_no": "000009916",
+        "ord_uv": "93.55",
+        "return_code": 0,
+        "return_msg": "모의투자 매수주문완료"
+      }
+    },
+    {
+      "side": "SELL",
+      "code": "PLTR",
+      "qty": 398,
+      "price": 212.85,
+      "pnl": 1357.18,
+      "pnlPct": 1.63,
+      "tag": "마감청산",
+      "time": "12/31 05:49",
+      "kiwoom": {
+        "ok": true,
+        "ord_no": "000012713",
+        "ord_uv": "212.53",
+        "return_code": 0,
+        "return_msg": "모의투자 매도주문완료"
+      }
+    },
+    {
+      "side": "SELL",
+      "code": "AMD",
+      "qty": 178,
+      "price": 473.69,
+      "pnl": 283.02,
+      "pnlPct": 0.34,
+      "tag": "마감청산",
+      "time": "12/31 05:49",
+      "kiwoom": {
+        "ok": false,
+        "ord_no": null,
+        "ord_uv": "472.98",
+        "return_code": 20,
+        "return_msg": "[2000](RC4024:모의투자 매도가능수량을 확인하세요.)"
+      }
+    },
+    {
+      "side": "BUY",
+      "code": "PLTR",
+      "qty": 398,
+      "price": 209.44,
+      "reason": "1차 진입 · 미국 모멘텀 (+0.44%) · 지정가 $209.75",
+      "time": "12/31 04:14",
+      "kiwoom": {
+        "ok": true,
+        "ord_no": "000011338",
+        "ord_uv": "209.75",
+        "return_code": 0,
+        "return_msg": "모의투자 매수주문완료"
+      }
+    },
+    {
+      "side": "SELL",
+      "code": "PLTR",
+      "qty": 398,
+      "price": 209.36,
+      "pnl": -1078.58,
+      "pnlPct": -1.28,
+      "reason": "원칙 칼손절 (-1.28%)",
+      "time": "12/31 04:14",
+      "kiwoom": {
+        "ok": true,
+        "ord_no": "000011332",
+        "ord_uv": "209.05",
+        "return_code": 0,
+        "return_msg": "모의투자 매도주문완료"
+      }
+    },
+    {
+      "side": "BUY",
+      "code": "AMD",
+      "qty": 178,
+      "price": 472.1,
+      "reason": "1차 진입 · 미국 모멘텀 (-1.02%) · 지정가 $472.81",
+      "time": "12/31 03:14",
+      "kiwoom": {
+        "ok": false,
+        "ord_no": null,
+        "ord_uv": "472.81",
+        "return_code": 20,
+        "return_msg": "[2000](RC4025:모의투자 주문가능금액을 확인하세요.)"
+      }
+    },
+    {
+      "side": "SELL",
+      "code": "TSLA",
+      "qty": 219,
+      "price": 382.97,
+      "pnl": -908.85,
+      "pnlPct": -1.07,
+      "reason": "원칙 칼손절 (-1.07%)",
+      "time": "12/31 03:14",
+      "kiwoom": {
+        "ok": false,
+        "ord_no": null,
+        "ord_uv": "382.40",
+        "return_code": 20,
+        "return_msg": "[2000](RC4024:모의투자 매도가능수량을 확인하세요.)"
+      }
+    },
+    {
+      "side": "BUY",
+      "code": "PLTR",
+      "qty": 398,
+      "price": 212.07,
+      "reason": "1차 진입 · 미국 모멘텀 (+1.70%) · 지정가 $212.39",
+      "time": "12/31 01:44",
+      "kiwoom": {
+        "ok": true,
+        "ord_no": "000008234",
+        "ord_uv": "212.39",
+        "return_code": 0,
+        "return_msg": "모의투자 매수주문완료"
+      }
+    },
+    {
+      "side": "SELL",
+      "code": "AMD",
+      "qty": 176,
+      "price": 476.25,
+      "pnl": -885.28,
+      "pnlPct": -1.05,
+      "reason": "원칙 칼손절 (-1.05%)",
+      "time": "12/31 01:44",
+      "kiwoom": {
+        "ok": true,
+        "ord_no": "000008229",
+        "ord_uv": "475.54",
+        "return_code": 0,
+        "return_msg": "모의투자 매도주문완료"
+      }
+    },
+    {
+      "side": "BUY",
+      "code": "TSLA",
+      "qty": 219,
+      "price": 387.12,
+      "reason": "1차 진입 · 미국 모멘텀 (+0.75%) · 지정가 $387.70",
+      "time": "12/30 23:42",
+      "kiwoom": {
+        "ok": false,
+        "ord_no": null,
+        "ord_uv": "387.70",
+        "return_code": 20,
+        "return_msg": "[2000](RC4025:모의투자 주문가능금액을 확인하세요.)"
+      }
+    },
+    {
+      "side": "BUY",
+      "code": "AMD",
+      "qty": 176,
+      "price": 481.28,
+      "reason": "1차 진입 · 미국 모멘텀 (+0.91%) · 지정가 $482.00",
+      "time": "12/30 23:42",
+      "kiwoom": {
+        "ok": true,
+        "ord_no": "000002662",
+        "ord_uv": "482.00",
+        "return_code": 0,
+        "return_msg": "모의투자 매수주문완료"
+      }
+    },
+    {
+      "side": "SELL",
+      "code": "META",
+      "qty": 117,
+      "price": 721.695,
+      "pnl": -47.38,
+      "pnlPct": -0.06,
+      "tag": "마감청산",
+      "time": "12/30 05:48",
+      "kiwoom": {
+        "ok": false,
+        "ord_no": null,
+        "ord_uv": "720.61",
+        "return_code": 20,
+        "return_msg": "[2000](RC4024:모의투자 매도가능수량을 확인하세요.)"
+      }
+    },
+    {
+      "side": "SELL",
+      "code": "PLTR",
+      "qty": 409,
+      "price": 208.25,
+      "pnl": 323.11,
+      "pnlPct": 0.38,
+      "tag": "마감청산",
+      "time": "12/30 05:48",
+      "kiwoom": {
+        "ok": true,
+        "ord_no": "000012946",
+        "ord_uv": "207.94",
+        "return_code": 0,
+        "return_msg": "모의투자 매도주문완료"
+      }
+    },
+    {
+      "side": "BUY",
+      "code": "META",
+      "qty": 117,
+      "price": 722.1,
+      "reason": "1차 진입 · 미국 모멘텀 (-0.96%) · 지정가 $723.18",
+      "time": "12/30 04:15",
+      "kiwoom": {
+        "ok": false,
+        "ord_no": null,
+        "ord_uv": "723.18",
+        "return_code": 20,
+        "return_msg": "[2000](RC4025:모의투자 주문가능금액을 확인하세요.)"
+      }
+    },
+    {
+      "side": "BUY",
+      "code": "PLTR",
+      "qty": 409,
+      "price": 207.46,
+      "reason": "1차 진입 · 미국 모멘텀 (+0.31%) · 지정가 $207.77",
+      "time": "12/30 04:15",
+      "kiwoom": {
+        "ok": true,
+        "ord_no": "000011898",
+        "ord_uv": "207.77",
+        "return_code": 0,
+        "return_msg": "모의투자 매수주문완료"
+      }
+    },
+    {
+      "side": "SELL",
+      "code": "NVDA",
+      "qty": 14,
+      "price": 141.75,
+      "pnl": 45.64,
+      "pnlPct": 2.35,
+      "tag": "마감청산",
+      "time": "12/29 05:51",
+      "kiwoom": {
+        "ok": true,
+        "ord_no": "000012454",
+        "ord_uv": "141.54",
+        "return_code": 0,
+        "return_msg": "모의투자 매도주문완료"
+      }
+    },
+    {
+      "side": "SELL",
+      "code": "AMD",
+      "qty": 4,
+      "price": 480.945,
+      "pnl": 43.4,
+      "pnlPct": 2.31,
+      "tag": "마감청산",
+      "time": "12/29 05:51",
+      "kiwoom": {
+        "ok": true,
+        "ord_no": "000012452",
+        "ord_uv": "480.22",
+        "return_code": 0,
+        "return_msg": "모의투자 매도주문완료"
+      }
+    },
+    {
+      "side": "SELL",
+      "code": "AMD",
+      "qty": 2,
+      "price": 477.8207,
+      "pnl": 15.45,
+      "pnlPct": 1.64,
+      "reason": "1차 분할 익절 (+1.64%)",
+      "time": "12/29 04:45",
+      "kiwoom": {
+        "ok": true,
+        "ord_no": "000011868",
+        "ord_uv": "477.10",
+        "return_code": 0,
+        "return_msg": "모의투자 매도주문완료"
+      }
+    },
+    {
+      "side": "SELL",
+      "code": "NVDA",
+      "qty": 7,
+      "price": 140.575,
+      "pnl": 14.59,
+      "pnlPct": 1.51,
+      "reason": "1차 분할 익절 (+1.51%)",
+      "time": "12/29 01:45",
+      "kiwoom": {
+        "ok": true,
+        "ord_no": "000008128",
+        "ord_uv": "140.36",
+        "return_code": 0,
+        "return_msg": "모의투자 매도주문완료"
+      }
+    },
+    {
+      "side": "BUY",
+      "code": "NVDA",
+      "qty": 21,
+      "price": 138.49,
+      "reason": "1차 진입 · 미국 모멘텀 (-2.35%) · 지정가 $138.70",
+      "time": "12/28 23:47",
+      "kiwoom": {
+        "ok": true,
+        "ord_no": "000002948",
+        "ord_uv": "138.70",
+        "return_code": 0,
+        "return_msg": "모의투자 매수주문완료"
+      }
+    },
+    {
+      "side": "BUY",
+      "code": "AMD",
+      "qty": 6,
+      "price": 470.095,
+      "reason": "1차 진입 · 미국 모멘텀 (-2.29%) · 지정가 $470.80",
+      "time": "12/28 23:47",
+      "kiwoom": {
+        "ok": true,
+        "ord_no": "000002944",
+        "ord_uv": "470.80",
+        "return_code": 0,
+        "return_msg": "모의투자 매수주문완료"
+      }
+    }
+  ],
+  "autoOn": true,
+  "paused": false,
+  "updatedAt": "2027-01-01 09:55:00",
+  "source": "seed_workspace",
+  "note": "미니앱 미장 모의 상태(work/us-stock-radar/state.json, 2027-01-01 05:46 기준)에서 시드. 피클 크레딧 소진으로 미니앱 봇이 멈추면 GitHub Actions 클라우드 봇이 이 장부로 인수한다."
+}
