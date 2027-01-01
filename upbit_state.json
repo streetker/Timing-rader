@@ -1,22 +1,12 @@
 {
   "source": "github_actions",
   "engine": "cloud_bots/upbit_cloud_bot.py",
-  "updatedAt": "2027-01-02 07:40:09",
-  "cash": 3424938,
+  "updatedAt": "2027-01-02 08:16:14",
+  "cash": 5866458,
   "seed": 10000000.0,
   "seedCash": 10000000.0,
   "mode": "breakout",
   "positions": {
-    "KRW-ENA": {
-      "market": "KRW-ENA",
-      "symbol": "ENA",
-      "name": "에테나",
-      "qty": 14619.883040935672,
-      "avg": 171,
-      "buyStage": 1,
-      "sellStage": 0,
-      "peakPrice": 169.0
-    },
     "KRW-META2": {
       "market": "KRW-META2",
       "symbol": "META2",
@@ -25,7 +15,7 @@
       "avg": 3316.207479138751,
       "buyStage": 2,
       "sellStage": 0,
-      "peakPrice": 3298.0
+      "peakPrice": 3329.0
     },
     "KRW-ON": {
       "market": "KRW-ON",
@@ -39,9 +29,29 @@
     }
   },
   "cooldown": {},
-  "slCooldown": {},
-  "prealertSent": {},
+  "slCooldown": {
+    "KRW-ENA": 1798847174.121774
+  },
+  "prealertSent": {
+    "pre_sl_KRW-ON": 1798845374.121774
+  },
   "logs": [
+    {
+      "side": "SELL",
+      "market": "KRW-ENA",
+      "symbol": "ENA",
+      "name": "에테나",
+      "qty": 14619.883040935672,
+      "price": 167.0,
+      "avg": 171.0,
+      "pnl": -58480,
+      "pnlPct": -2.34,
+      "tag": "손절",
+      "reason": "원칙 칼손절 (-2.34%)",
+      "time": "1/2 08:16",
+      "auto": true,
+      "ts": 1798845374121
+    },
     {
       "side": "BUY",
       "market": "KRW-META2",
