@@ -1,8 +1,8 @@
 {
   "source": "github_actions",
   "engine": "cloud_bots/upbit_cloud_bot.py",
-  "updatedAt": "2027-01-02 08:16:14",
-  "cash": 5866458,
+  "updatedAt": "2027-01-02 08:51:35",
+  "cash": 8287303,
   "seed": 10000000.0,
   "seedCash": 10000000.0,
   "mode": "breakout",
@@ -15,27 +15,34 @@
       "avg": 3316.207479138751,
       "buyStage": 2,
       "sellStage": 0,
-      "peakPrice": 3329.0
-    },
-    "KRW-ON": {
-      "market": "KRW-ON",
-      "symbol": "ON",
-      "name": "오로치네트워크",
-      "qty": 24208.44660194175,
-      "avg": 103.0,
-      "buyStage": 1,
-      "sellStage": 0,
-      "peakPrice": 104.0
+      "peakPrice": 3360.0
     }
   },
   "cooldown": {},
   "slCooldown": {
-    "KRW-ENA": 1798847174.121774
+    "KRW-ENA": 1798847174.121774,
+    "KRW-ON": 1798849295.078269
   },
   "prealertSent": {
     "pre_sl_KRW-ON": 1798845374.121774
   },
   "logs": [
+    {
+      "side": "SELL",
+      "market": "KRW-ON",
+      "symbol": "ON",
+      "name": "오로치네트워크",
+      "qty": 24208.44660194175,
+      "price": 100.0,
+      "avg": 103.0,
+      "pnl": -72625,
+      "pnlPct": -2.91,
+      "tag": "손절",
+      "reason": "원칙 칼손절 (-2.91%)",
+      "time": "1/2 08:51",
+      "auto": true,
+      "ts": 1798847495078
+    },
     {
       "side": "SELL",
       "market": "KRW-ENA",
