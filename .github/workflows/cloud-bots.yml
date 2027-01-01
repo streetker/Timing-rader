@@ -1,0 +1,118 @@
+name: Timing Radar Cloud Bots (3종 통합)
+
+# ☁️ 무중단 모의 자동매매 3종을 한 파일로 묶은 통합 워크플로.
+#   · 업비트 : */10 * * * *      (24시간, 10분마다)
+#   · 국장   : */15 0-11 * * 1-5 (평일 KST 09:00~20:45, 15분마다)
+#   · 미장   : */30 14-21 * * 1-5(평일 UTC 14:00~21:30, 30분마다)
+# 수동 실행(workflow_dispatch)하면 세 봇이 한 번에 한 번씩 돕니다.
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+    - cron: '*/15 0-11 * * 1-5'
+    - cron: '*/30 14-21 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cloud-bots-${{ github.event.schedule || 'manual' }}
+  cancel-in-progress: false
+
+jobs:
+  upbit:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '*/10 * * * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run Upbit cloud bot
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: python3 cloud_bots/upbit_cloud_bot.py
+      - name: Commit upbit_state.json
+        if: always()
+        run: |
+          git config user.name "timing-radar-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add upbit_state.json
+          if git diff --cached --quiet; then echo "no state change"; exit 0; fi
+          git commit -m "chore(upbit): cloud bot state sync [skip ci]"
+          for i in 1 2 3; do
+            if ! git pull --rebase --autostash origin main; then git rebase --abort 2>/dev/null || true; fi
+            if git push origin HEAD:main; then echo "pushed upbit_state.json"; exit 0; fi
+            sleep 4
+          done
+          echo "::error::state push failed after 3 attempts"
+          exit 1
+
+  kr:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '*/15 0-11 * * 1-5'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run KR cloud bot
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          KIWOOM_MOCK_APP_KEY: ${{ secrets.KIWOOM_MOCK_APP_KEY }}
+          KIWOOM_MOCK_APP_SECRET: ${{ secrets.KIWOOM_MOCK_APP_SECRET }}
+        run: python3 cloud_bots/kr_cloud_bot.py
+      - name: Commit kr_state.json
+        if: always()
+        run: |
+          git config user.name "timing-radar-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add kr_state.json
+          if git diff --cached --quiet; then echo "no state change"; exit 0; fi
+          git commit -m "chore(kr): cloud bot state sync [skip ci]"
+          for i in 1 2 3; do
+            if ! git pull --rebase --autostash origin main; then git rebase --abort 2>/dev/null || true; fi
+            if git push origin HEAD:main; then echo "pushed kr_state.json"; exit 0; fi
+            sleep 4
+          done
+          echo "::error::state push failed after 3 attempts"
+          exit 1
+
+  us:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '*/30 14-21 * * 1-5'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run US cloud bot
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          KIWOOM_MOCK_APP_KEY: ${{ secrets.KIWOOM_MOCK_APP_KEY }}
+          KIWOOM_MOCK_APP_SECRET: ${{ secrets.KIWOOM_MOCK_APP_SECRET }}
+        run: python3 cloud_bots/us_cloud_bot.py
+      - name: Commit us_state.json
+        if: always()
+        run: |
+          git config user.name "timing-radar-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add us_state.json
+          if git diff --cached --quiet; then echo "no state change"; exit 0; fi
+          git commit -m "chore(us): cloud bot state sync [skip ci]"
+          for i in 1 2 3; do
+            if ! git pull --rebase --autostash origin main; then git rebase --abort 2>/dev/null || true; fi
+            if git push origin HEAD:main; then echo "pushed us_state.json"; exit 0; fi
+            sleep 4
+          done
+          echo "::error::state push failed after 3 attempts"
+          exit 1
