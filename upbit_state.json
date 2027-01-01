@@ -1,8 +1,8 @@
 {
-  "source": "mini_app_sync",
-  "engine": "mini_app_unified",
-  "updatedAt": "2027-01-02 07:12:52",
-  "cash": 3424938.0,
+  "source": "github_actions",
+  "engine": "cloud_bots/upbit_cloud_bot.py",
+  "updatedAt": "2027-01-02 07:40:09",
+  "cash": 3424938,
   "seed": 10000000.0,
   "seedCash": 10000000.0,
   "mode": "breakout",
@@ -14,7 +14,8 @@
       "qty": 14619.883040935672,
       "avg": 171,
       "buyStage": 1,
-      "sellStage": 0
+      "sellStage": 0,
+      "peakPrice": 169.0
     },
     "KRW-META2": {
       "market": "KRW-META2",
@@ -23,7 +24,8 @@
       "qty": 1204.228030098147,
       "avg": 3316.207479138751,
       "buyStage": 2,
-      "sellStage": 0
+      "sellStage": 0,
+      "peakPrice": 3298.0
     },
     "KRW-ON": {
       "market": "KRW-ON",
@@ -32,7 +34,8 @@
       "qty": 24208.44660194175,
       "avg": 103.0,
       "buyStage": 1,
-      "sellStage": 0
+      "sellStage": 0,
+      "peakPrice": 104.0
     }
   },
   "cooldown": {},
