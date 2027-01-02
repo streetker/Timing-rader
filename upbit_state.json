@@ -1,31 +1,15 @@
 {
-  "source": "github_actions",
-  "engine": "cloud_bots/upbit_cloud_bot.py",
-  "updatedAt": "2027-01-02 08:51:35",
-  "cash": 8287303,
+  "source": "mini_app_sync",
+  "engine": "mini_app_unified",
+  "updatedAt": "2027-01-02 09:21:17",
+  "cash": 12192602.0,
   "seed": 10000000.0,
   "seedCash": 10000000.0,
   "mode": "breakout",
-  "positions": {
-    "KRW-META2": {
-      "market": "KRW-META2",
-      "symbol": "META2",
-      "name": "메타다오",
-      "qty": 1204.228030098147,
-      "avg": 3316.207479138751,
-      "buyStage": 2,
-      "sellStage": 0,
-      "peakPrice": 3360.0
-    }
-  },
+  "positions": {},
   "cooldown": {},
-  "slCooldown": {
-    "KRW-ENA": 1798847174.121774,
-    "KRW-ON": 1798849295.078269
-  },
-  "prealertSent": {
-    "pre_sl_KRW-ON": 1798845374.121774
-  },
+  "slCooldown": {},
+  "prealertSent": {},
   "logs": [
     {
       "side": "SELL",
@@ -33,15 +17,29 @@
       "symbol": "ON",
       "name": "오로치네트워크",
       "qty": 24208.44660194175,
-      "price": 100.0,
-      "avg": 103.0,
-      "pnl": -72625,
-      "pnlPct": -2.91,
+      "price": 99.9,
+      "avg": 103,
+      "pnl": -75046,
+      "pnlPct": -3.01,
       "tag": "손절",
-      "reason": "원칙 칼손절 (-2.91%)",
-      "time": "1/2 08:51",
-      "auto": true,
-      "ts": 1798847495078
+      "reason": "1초 원칙 칼손절 (-3.01%)",
+      "time": "1/2 09:17",
+      "auto": true
+    },
+    {
+      "side": "SELL",
+      "market": "KRW-META2",
+      "symbol": "META2",
+      "name": "메타다오",
+      "qty": 1204.228030098147,
+      "price": 3245,
+      "avg": 3316.207479138751,
+      "pnl": -85750,
+      "pnlPct": -2.15,
+      "tag": "손절",
+      "reason": "1초 원칙 칼손절 (-2.15%)",
+      "time": "1/2 09:17",
+      "auto": true
     },
     {
       "side": "SELL",
@@ -49,8 +47,8 @@
       "symbol": "ENA",
       "name": "에테나",
       "qty": 14619.883040935672,
-      "price": 167.0,
-      "avg": 171.0,
+      "price": 167,
+      "avg": 171,
       "pnl": -58480,
       "pnlPct": -2.34,
       "tag": "손절",
