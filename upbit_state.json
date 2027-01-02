@@ -1,16 +1,50 @@
 {
+  "updatedAt": "2027-01-02 11:51:00",
   "source": "mini_app_sync",
-  "engine": "mini_app_unified",
-  "updatedAt": "2027-01-02 09:21:17",
-  "cash": 12192602.0,
-  "seed": 10000000.0,
-  "seedCash": 10000000.0,
-  "mode": "breakout",
-  "positions": {},
-  "cooldown": {},
-  "slCooldown": {},
-  "prealertSent": {},
+  "cash": 7315562.0,
+  "positions": {
+    "KRW-META2": {
+      "market": "KRW-META2",
+      "symbol": "META2",
+      "name": "메타다오",
+      "qty": 695.9246575342465,
+      "avg": 3504.0,
+      "buyStage": 1,
+      "sellStage": 0
+    },
+    "KRW-NEAR": {
+      "market": "KRW-NEAR",
+      "symbol": "NEAR",
+      "name": "니어프로토콜",
+      "qty": 705.794500723589,
+      "avg": 3455.0,
+      "buyStage": 1,
+      "sellStage": 0
+    }
+  },
   "logs": [
+    {
+      "side": "BUY",
+      "market": "KRW-NEAR",
+      "symbol": "NEAR",
+      "name": "니어프로토콜",
+      "qty": 705.794500723589,
+      "price": 3455.0,
+      "time": "1/2 11:50",
+      "auto": true,
+      "ts": 1798858238092
+    },
+    {
+      "side": "BUY",
+      "market": "KRW-META2",
+      "symbol": "META2",
+      "name": "메타다오",
+      "qty": 695.9246575342465,
+      "price": 3504.0,
+      "time": "1/2 11:50",
+      "auto": true,
+      "ts": 1798858238092
+    },
     {
       "side": "SELL",
       "market": "KRW-ON",
