@@ -1,18 +1,8 @@
 {
-  "updatedAt": "2027-01-02 12:20:13",
+  "updatedAt": "2027-01-02 13:15:57",
   "source": "github_actions",
-  "cash": 7315562,
+  "cash": 9702584,
   "positions": {
-    "KRW-META2": {
-      "market": "KRW-META2",
-      "symbol": "META2",
-      "name": "메타다오",
-      "qty": 695.9246575342465,
-      "avg": 3504.0,
-      "buyStage": 1,
-      "sellStage": 0,
-      "peakPrice": 3437.0
-    },
     "KRW-NEAR": {
       "market": "KRW-NEAR",
       "symbol": "NEAR",
@@ -21,10 +11,26 @@
       "avg": 3455.0,
       "buyStage": 1,
       "sellStage": 0,
-      "peakPrice": 3458.0
+      "peakPrice": 3492.0
     }
   },
   "logs": [
+    {
+      "side": "SELL",
+      "market": "KRW-META2",
+      "symbol": "META2",
+      "name": "메타다오",
+      "qty": 695.9246575342465,
+      "price": 3430.0,
+      "avg": 3504.0,
+      "pnl": -51498,
+      "pnlPct": -2.11,
+      "tag": "손절",
+      "reason": "원칙 칼손절 (-2.11%)",
+      "time": "1/2 13:15",
+      "auto": true,
+      "ts": 1798863357899
+    },
     {
       "side": "BUY",
       "market": "KRW-NEAR",
@@ -1092,7 +1098,9 @@
   ],
   "seedCash": 10000000.0,
   "mode": "breakout",
-  "slCooldown": {},
+  "slCooldown": {
+    "KRW-META2": 1798865157.899963
+  },
   "prealertSent": {
     "pre_sl_KRW-META2": 1798860013.299205
   },
