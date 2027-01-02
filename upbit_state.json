@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2027-01-02 11:51:00",
-  "source": "mini_app_sync",
-  "cash": 7315562.0,
+  "updatedAt": "2027-01-02 12:20:13",
+  "source": "github_actions",
+  "cash": 7315562,
   "positions": {
     "KRW-META2": {
       "market": "KRW-META2",
@@ -10,7 +10,8 @@
       "qty": 695.9246575342465,
       "avg": 3504.0,
       "buyStage": 1,
-      "sellStage": 0
+      "sellStage": 0,
+      "peakPrice": 3437.0
     },
     "KRW-NEAR": {
       "market": "KRW-NEAR",
@@ -19,7 +20,8 @@
       "qty": 705.794500723589,
       "avg": 3455.0,
       "buyStage": 1,
-      "sellStage": 0
+      "sellStage": 0,
+      "peakPrice": 3458.0
     }
   },
   "logs": [
@@ -1087,5 +1089,12 @@
       "time": "12/29 21:50",
       "auto": true
     }
-  ]
+  ],
+  "seedCash": 10000000.0,
+  "mode": "breakout",
+  "slCooldown": {},
+  "prealertSent": {
+    "pre_sl_KRW-META2": 1798860013.299205
+  },
+  "engine": "cloud_bots/upbit_cloud_bot.py"
 }
